@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📘 6월 1주차 · The Foolish Tortoise</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Nunito', 'Noto Sans KR', sans-serif;
+    background: #F0F7EE;
+    min-height: 100vh;
+    padding: 0 0 4rem;
+    color: #1a2e1a;
+  }
+
+  /* Header */
+  .top-header {
+    background: #2E7D32;
+    color: #fff;
+    text-align: center;
+    padding: 1.2rem 1rem 1rem;
+  }
+  .top-header .badge {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+    opacity: 0.75; margin-bottom: 4px;
+  }
+  .top-header h1 { font-size: 17px; font-weight: 800; }
+
+  /* Tabs */
+  .tab-bar {
+    display: flex;
+    overflow-x: auto;
+    background: #1B5E20;
+    padding: 0 0.5rem;
+    gap: 2px;
+    scrollbar-width: none;
+  }
+  .tab-bar::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    flex-shrink: 0;
+    background: transparent;
+    border: none;
+    color: rgba(255,255,255,0.6);
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 10px 16px;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all 0.18s;
+    white-space: nowrap;
+  }
+  .tab-btn:hover { color: rgba(255,255,255,0.9); }
+  .tab-btn.active { color: #fff; border-bottom-color: #A5D6A7; }
+
+  /* Content */
+  .tab-panel { display: none; padding: 1.5rem 1rem 2rem; max-width: 560px; margin: 0 auto; }
+  .tab-panel.active { display: block; }
+
+  /* Week label */
+  .week-label {
+    font-size: 11px; font-weight: 700; color: #4CAF50;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    margin-bottom: 10px; display: flex; align-items: center; gap: 8px;
+  }
+  .week-label::before {
+    content: ''; display: block; width: 28px; height: 3px;
+    background: #4CAF50; border-radius: 2px;
+  }
+
+  /* Word card */
+  .word-card {
+    background: #fff; border-radius: 20px; padding: 1.75rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 4px 24px rgba(46,125,50,0.08);
+    position: relative; overflow: hidden;
+  }
+  .word-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 5px;
+    border-radius: 20px 20px 0 0;
+  }
+  .word-card-inner { display: flex; align-items: center; gap: 1.5rem; }
+  .emoji-area {
+    font-size: 68px; line-height: 1; flex-shrink: 0;
+    animation: float 3s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+  .word-info { flex: 1; }
+  .word-en { font-size: 40px; font-weight: 800; line-height: 1.1; letter-spacing: -1px; }
+  .phonetic { font-size: 14px; color: #888; margin: 4px 0 8px; }
+  .word-ko { font-size: 24px; font-weight: 700; color: #E65100; margin-bottom: 8px; }
+  .fun-fact {
+    font-size: 13px; color: #6a8a6a;
+    border-left: 3px solid currentColor;
+    padding-left: 10px; line-height: 1.6; margin-bottom: 14px;
+    font-family: 'Noto Sans KR', sans-serif;
+  }
+
+  .speak-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    color: #fff; border: none; border-radius: 999px;
+    padding: 9px 20px; font-size: 14px; font-weight: 700;
+    font-family: 'Nunito', sans-serif; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .speak-btn:active { transform: scale(0.96); }
+  .speak-btn.playing { background: #E65100 !important; }
+  .speak-btn svg { width: 16px; height: 16px; }
+
+  /* Section */
+  .section-title {
+    font-size: 11px; font-weight: 700; color: #4CAF50;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    margin-bottom: 10px; display: flex; align-items: center; gap: 8px;
+  }
+  .section-title::before {
+    content: ''; display: block; width: 28px; height: 3px;
+    background: #4CAF50; border-radius: 2px;
+  }
+
+  /* Sentence cards */
+  .sentence-list { display: flex; flex-direction: column; gap: 10px; }
+  .sentence-row {
+    background: #fff; border-radius: 14px; padding: 0.9rem 1.1rem;
+    display: flex; align-items: center; gap: 1rem;
+    box-shadow: 0 2px 12px rgba(46,125,50,0.06);
+    border-left: 4px solid #4CAF50;
+    transition: transform 0.15s;
+  }
+  .sentence-row:hover { transform: translateX(3px); }
+  .sentence-left { flex: 1; }
+  .sentence-en { font-size: 18px; font-weight: 700; color: #1a2e1a; margin-bottom: 3px; }
+  .sentence-ko { font-size: 13px; color: #6a8a6a; font-family: 'Noto Sans KR', sans-serif; }
+
+  .mini-btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: #F1F8E9; color: #2E7D32;
+    border: 1.5px solid #A5D6A7; border-radius: 999px;
+    padding: 6px 14px; font-size: 13px; font-weight: 700;
+    font-family: 'Nunito', sans-serif; cursor: pointer;
+    transition: all 0.15s; white-space: nowrap; flex-shrink: 0;
+  }
+  .mini-btn:hover { background: #C8E6C9; }
+  .mini-btn:active { transform: scale(0.96); }
+  .mini-btn.playing { background: #FFF3E0; color: #E65100; border-color: #FFCC80; }
+  .mini-btn svg { width: 14px; height: 14px; }
+
+  .footer {
+    text-align: center; margin-top: 2rem;
+    padding: 0.9rem 1rem;
+    border-top: 1px solid #d4e8d4;
+    font-size: 11.5px; color: #7a9a7a; font-weight: 600;
+    font-family: 'Noto Sans KR', sans-serif;
+    line-height: 1.6; letter-spacing: 0.01em;
+  }
+
+  @media (max-width: 420px) {
+    .word-en { font-size: 30px; }
+    .emoji-area { font-size: 50px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="top-header">
+  <div class="badge">에릭칼아트잉글리쉬 동탄기산 · 26년 6월 1주차</div>
+  <h1>📘 The Foolish Tortoise · Eric Carle</h1>
+</div>
+
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('tortoise')">🐢 Tortoise</button>
+  <button class="tab-btn" onclick="switchTab('shell')">🐚 Shell</button>
+  <button class="tab-btn" onclick="switchTab('hornet')">🐝 Hornet</button>
+  <button class="tab-btn" onclick="switchTab('bird')">🐦 Bird</button>
+  <button class="tab-btn" onclick="switchTab('storm')">🌧 Storm</button>
+  <button class="tab-btn" onclick="switchTab('home')">🏠 Home</button>
+</div>
+
+<!-- TORTOISE -->
+<div class="tab-panel active" id="panel-tortoise">
+  <div class="week-label">이번 주 단어</div>
+  <div class="word-card" style="--accent:#4CAF50;">
+    <div style="position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,#4CAF50,#81C784);border-radius:20px 20px 0 0;"></div>
+    <div class="word-card-inner">
+      <div class="emoji-area">🐢</div>
+      <div class="word-info">
+        <div class="word-en" style="color:#2E7D32;">Tortoise</div>
+        <div class="phonetic">/ ˈtɔːr.təs /</div>
+        <div class="word-ko">거북이</div>
+        <div class="fun-fact" style="border-left-color:#4CAF50;">느리지만 꾸준해요!<br>등껍질(shell)이 있어요.</div>
+        <button class="speak-btn" id="btn-tortoise-word" style="background:#2E7D32;" onclick="speak('Tortoise', 'btn-tortoise-word')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+          발음 듣기
+        </button>
+      </div>
+    </div>
+  </div>
+  <div class="section-title">문장 연습 — Say it!</div>
+  <div class="sentence-list">
+    <div class="sentence-row" style="border-left-color:#4CAF50;">
+      <div class="sentence-left">
+        <div class="sentence-en">I see a tortoise.</div>
+        <div class="sentence-ko">나는 거북이를 봐요.</div>
+      </div>
+      <button class="mini-btn" id="btn-t1" onclick="speak('I see a tortoise.','btn-t1')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        Say it!
+      </button>
+    </div>
+    <div class="sentence-row" style="border-left-color:#00897B;">
+      <div class="sentence-left">
+        <div class="sentence-en">Slow tortoise!</div>
+        <div class="sentence-ko">느린 거북이!</div>
+      </div>
+      <button class="mini-btn" id="btn-t2" onclick="speak('Slow tortoise!','btn-t2')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        Say it!
+      </button>
+    </div>
+    <div class="sentence-row" style="border-left-color:#558B2F;">
+      <div class="sentence-left">
+        <div class="sentence-en">The tortoise is slow.</div>
+        <div class="sentence-ko">거북이는 느려요.</div>
+      </div>
+      <button class="mini-btn" id="btn-t3" onclick="speak('The tortoise is slow.','btn-t3')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        Say it!
+      </button>
+    </div>
+  </div>
+  <div class="footer">© 2026 에릭칼아트잉글리쉬 동탄기산 스튜디오<br>| 본 자료는 수강생 전용입니다. 무단 복제 및 배포를 금합니다.</div>
+</div>
+
+<!-- SHELL -->
+<div class="tab-panel" id="panel-shell">
+  <div class="week-label">이번 주 단어</div>
+  <div class="word-card">
+    <div style="position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,#0288D1,#4FC3F7);border-radius:20px 20px 0 0;"></div>
+    <div class="word-card-inner">
+      <div class="emoji-area">🐚</div>
+      <div class="word-info">
+        <div class="word-en" style="color:#0277BD;">Shell</div>
+        <div class="phonetic">/ ʃɛl /</div>
+        <div class="word-ko">등껍질</div>
+        <div class="fun-fact" style="border-left-color:#0288D1;">거북이를 지켜주는 소중한 집이에요!<br>"What protects you?" 나를 지켜주는 것은?</div>
+        <button class="speak-btn" id="btn-shell-word" style="background:#0277BD;" onclick="speak('Shell', 'btn-shell-word')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+          발음 듣기
+        </button>
+      </div>
+    </div>
+  </div>
+  <div class="section-title">문장 연습 — Say it!</div>
+  <div class="sentence-list">
+    <div class="sentence-row" style="border-left-color:#0288D1;">
+      <div class="sentence-left">
+        <div class="sentence-en">He has a shell.</div>
+        <div class="sentence-ko">그는 등껍질이 있어요.</div>
+      </div>
+      <button class="mini-btn" id="btn-sh1" onclick="speak('He has a shell.','btn-sh1')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        Say it!
+      </button>
+    </div>
+    <div class="sentence-row" style="border-left-color:#039BE5;">
+      <div class="sentence-left">
+        <div class="sentence-en">My shell keeps me safe.</div>
+        <div class="sentence-ko">내 껍질이 나를 지켜줘요.</div>
+      </div>
+      <button class="mini-btn" id="btn-sh2" onclick="speak('My shell keeps me safe.','btn-sh2')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        Say it!
+      </button>
+    </div>
+    <div class="sentence-row" style="border-left-color:#0277BD;">
+      <div class="sentence-left">
+        <div class="sentence-en">What protects you?</div>
+        <div class="sentence-ko">무엇이 너를 지켜주나요?</div>
+      </div>
+      <button class="mini-btn" id="btn-sh3" onclick="speak('What protects you?','btn-sh3')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        Say it!
+      </button>
+    </div>
+  </div>
+  <div class="footer">© 2026 에릭칼아트잉글리쉬 동탄기산 스튜디오<br>| 본 자료는 수강생 전용입니다. 무단 복제 및 배포를 금합니다.</div>
+</div>
+
+<!-- HORNET -->
+<div class="tab-panel" id="panel-hornet">
+  <div class="week-label">이번 주 단어</div>
+  <div class="word-card">
+    <div style="position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,#F9A825,#FFD54F);border-radius:20px 20px 0 0;"></div>
+    <div class="word-card-inner">
+      <div class="emoji-area">🐝</div>
+      <div class="word-info">
+        <div class="word-en" style="color:#E65100;">Hornet</div>
+        <div class="phonetic">/ ˈhɔːr.nɪt /</div>
+        <div class="word-ko">말벌</div>
+        <div class="fun-fact" style="border-left-color:#F9A825;">윙윙~ 날아오는 무서운 말벌이에요!<br>Scary or not scary? 게임을 해봐요.</div>
+        <button class="speak-btn" id="btn-hornet-word" style="background:#E65100;" onclick="speak('Hornet', 'btn-hornet-word')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+          발음 듣기
+        </button>
+      </div>
+    </div>
+  </div>
+  <div class="section-title">문장 연습 — Say it!</div>
+  <div class="sentence-list">
+    <div class="sentence-row" style="border-left-color:#F9A825;">
+      <div class="sentence-left">
+        <div class="sentence-en">The hornet is scary.</div>
+        <div class="sentence-ko">말벌이 무서워요.</div>
+      </div>
+      <button class="mini-btn" id="btn-h1" onclick="speak('The hornet is scary.','btn-h1')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        Say it!
+      </button>
+    </div>
+    <div class="sentence-row" style="border-left-color:#FFB300;">
+      <div class="sentence-left">
+        <div class="sentence-en">I don't feel safe.</div>
+        <div class="sentence-ko">나는 안전하지 않아요.</div>
+      </div>
+      <button class="mini-btn" id="btn-h2" onclick="speak('I don\'t feel safe.','btn-h2')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        Say it!
+      </button>
+    </div>
+    <div class="sentence-row" style="border-left-color:#E65100;">
+      <div class="sentence-left">
+        <div class="sentence-en">Scary or not scary?</div>
+        <div class="sentence-ko">무서워요, 안 무서워요?</div>
+      </div>
+      <button class="mini-btn" id="btn-h3" onclick="speak('Scary or not scary?','btn-h3')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        Say it!
+      </button>
+    </div>
+  </div>
+  <div class="footer">© 2026 에릭칼아트잉글리쉬 동탄기산 스튜디오<br>| 본 자료는 수강생 전용입니다. 무단 복제 및 배포를 금합니다.</div>
+</div>
+
+<!-- BIRD -->
+<div class="tab-panel" id="panel-bird">
+  <div class="week-label">이번 주 단어</div>
+  <div class="word-card">
+    <div style="position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,#7B1FA2,#CE93D8);border-radius:20px 20px 0 0;"></div>
+    <div class="word-card-inner">
+      <div class="emoji-area">🐦</div>
+      <div class="word-info">
+        <div class="word-en" style="color:#6A1B9A;">Bird</div>
+        <div class="phonetic">/ bɜːrd /</div>
+        <div class="word-ko">새</div>
+        <div class="fun-fact" style="border-left-color:#7B1FA2;">커다란 새가 빠르게 날아와요!<br>손으로 날개를 만들어 날아봐요.</div>
+        <button class="speak-btn" id="btn-bird-word" style="background:#6A1B9A;" onclick="speak('Bird', 'btn-bird-word')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+          발음 듣기
+        </button>
+      </div>
+    </div>
+  </div>
+  <div class="section-title">문장 연습 — Say it!</div>
+  <div class="sentence-list">
+    <div class="sentence-row" style="border-left-color:#7B1FA2;">
+      <div class="sentence-left">
+        <div class="sentence-en">The bird is fast.</div>
+        <div class="sentence-ko">새는 빨라요.</div>
+      </div>
+      <button class="mini-btn" id="btn-b1" onclick="speak('The bird is fast.','btn-b1')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        Say it!
+      </button>
+    </div>
+    <div class="sentence-row" style="border-left-color:#8E24AA;">
+      <div class="sentence-left">
+        <div class="sentence-en">I feel scared.</div>
+        <div class="sentence-ko">나는 무서워요.</div>
+      </div>
+      <button class="mini-btn" id="btn-b2" onclick="speak('I feel scared.','btn-b2')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        Say it!
+      </button>
+    </div>
+    <div class="sentence-row" style="border-left-color:#AB47BC;">
+      <div class="sentence-left">
+        <div class="sentence-en">Fly like a bird!</div>
+        <div class="sentence-ko">새처럼 날아봐요!</div>
+      </div>
+      <button class="mini-btn" id="btn-b3" onclick="speak('Fly like a bird!','btn-b3')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        Say it!
+      </button>
+    </div>
+  </div>
+  <div class="footer">© 2026 에릭칼아트잉글리쉬 동탄기산 스튜디오<br>| 본 자료는 수강생 전용입니다. 무단 복제 및 배포를 금합니다.</div>
+</div>
+
+<!-- STORM -->
+<div class="tab-panel" id="panel-storm">
+  <div class="week-label">이번 주 단어</div>
+  <div class="word-card">
+    <div style="position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,#37474F,#78909C);border-radius:20px 20px 0 0;"></div>
+    <div class="word-card-inner">
+      <div class="emoji-area">🌧</div>
+      <div class="word-info">
+        <div class="word-en" style="color:#263238;">Storm</div>
+        <div class="phonetic">/ stɔːrm /</div>
+        <div class="word-ko">폭풍</div>
+        <div class="fun-fact" style="border-left-color:#546E7A;">갑자기 비가 오고 바람이 불어요!<br>손뼉으로 빗소리, 발 구르며 천둥소리!</div>
+        <button class="speak-btn" id="btn-storm-word" style="background:#37474F;" onclick="speak('Storm', 'btn-storm-word')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+          발음 듣기
+        </button>
+      </div>
+    </div>
+  </div>
+  <div class="section-title">문장 연습 — Say it!</div>
+  <div class="sentence-list">
+    <div class="sentence-row" style="border-left-color:#546E7A;">
+      <div class="sentence-left">
+        <div class="sentence-en">It's a storm.</div>
+        <div class="sentence-ko">폭풍이에요.</div>
+      </div>
+      <button class="mini-btn" id="btn-st1" onclick="speak('It\'s a storm.','btn-st1')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        Say it!
+      </button>
+    </div>
+    <div class="sentence-row" style="border-left-color:#607D8B;">
+      <div class="sentence-left">
+        <div class="sentence-en">It's windy.</div>
+        <div class="sentence-ko">바람이 불어요.</div>
+      </div>
+      <button class="mini-btn" id="btn-st2" onclick="speak('It\'s windy.','btn-st2')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        Say it!
+      </button>
+    </div>
+    <div class="sentence-row" style="border-left-color:#37474F;">
+      <div class="sentence-left">
+        <div class="sentence-en">It's raining!</div>
+        <div class="sentence-ko">비가 와요!</div>
+      </div>
+      <button class="mini-btn" id="btn-st3" onclick="speak('It\'s raining!','btn-st3')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        Say it!
+      </button>
+    </div>
+  </div>
+  <div class="footer">© 2026 에릭칼아트잉글리쉬 동탄기산 스튜디오<br>| 본 자료는 수강생 전용입니다. 무단 복제 및 배포를 금합니다.</div>
+</div>
+
+<!-- HOME -->
+<div class="tab-panel" id="panel-home">
+  <div class="week-label">이번 주 단어</div>
+  <div class="word-card">
+    <div style="position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,#D32F2F,#EF9A9A);border-radius:20px 20px 0 0;"></div>
+    <div class="word-card-inner">
+      <div class="emoji-area">🏠</div>
+      <div class="word-info">
+        <div class="word-en" style="color:#B71C1C;">Home</div>
+        <div class="phonetic">/ hoʊm /</div>
+        <div class="word-ko">집</div>
+        <div class="fun-fact" style="border-left-color:#D32F2F;">여러 일을 겪은 거북이가 돌아온 곳!<br>"Where is your safe place?" 나만의 안전한 곳은?</div>
+        <button class="speak-btn" id="btn-home-word" style="background:#C62828;" onclick="speak('Home', 'btn-home-word')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+          발음 듣기
+        </button>
+      </div>
+    </div>
+  </div>
+  <div class="section-title">문장 연습 — Say it!</div>
+  <div class="sentence-list">
+    <div class="sentence-row" style="border-left-color:#D32F2F;">
+      <div class="sentence-left">
+        <div class="sentence-en">I want to go home.</div>
+        <div class="sentence-ko">집에 가고 싶어요.</div>
+      </div>
+      <button class="mini-btn" id="btn-ho1" onclick="speak('I want to go home.','btn-ho1')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        Say it!
+      </button>
+    </div>
+    <div class="sentence-row" style="border-left-color:#E53935;">
+      <div class="sentence-left">
+        <div class="sentence-en">I feel safe.</div>
+        <div class="sentence-ko">나는 안전해요.</div>
+      </div>
+      <button class="mini-btn" id="btn-ho2" onclick="speak('I feel safe.','btn-ho2')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        Say it!
+      </button>
+    </div>
+    <div class="sentence-row" style="border-left-color:#B71C1C;">
+      <div class="sentence-left">
+        <div class="sentence-en">Home is my safe place.</div>
+        <div class="sentence-ko">집이 나의 안전한 곳이에요.</div>
+      </div>
+      <button class="mini-btn" id="btn-ho3" onclick="speak('Home is my safe place.','btn-ho3')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        Say it!
+      </button>
+    </div>
+  </div>
+  <div class="footer">© 2026 에릭칼아트잉글리쉬 동탄기산 스튜디오<br>| 본 자료는 수강생 전용입니다. 무단 복제 및 배포를 금합니다.</div>
+</div>
+
+<script>
+  let currentBtn = null;
+  let currentUtter = null;
+  let voiceList = [];
+
+  function loadVoices() { voiceList = window.speechSynthesis.getVoices(); }
+  if (window.speechSynthesis) {
+    loadVoices();
+    window.speechSynthesis.onvoiceschanged = loadVoices;
+  }
+
+  function getBestVoice() {
+    const preferred = ['Samantha','Karen','Moira','Tessa','Google US English','Google UK English Female','Microsoft Zira','Microsoft Jenny Online'];
+    for (const name of preferred) {
+      const v = voiceList.find(v => v.name.includes(name));
+      if (v) return v;
+    }
+    return voiceList.find(v => v.lang === 'en-US') || voiceList.find(v => v.lang.startsWith('en')) || null;
+  }
+
+  function speak(text, btnId) {
+    if (!window.speechSynthesis) {
+      alert('이 브라우저는 음성을 지원하지 않아요.\nChrome 또는 Safari에서 열어주세요!');
+      return;
+    }
+    if (currentUtter) window.speechSynthesis.cancel();
+    if (currentBtn) {
+      const prev = document.getElementById(currentBtn);
+      if (prev) prev.classList.remove('playing');
+    }
+    const btn = document.getElementById(btnId);
+    btn.classList.add('playing');
+    currentBtn = btnId;
+
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'en-US';
+    utter.rate = 0.82;
+    utter.pitch = 1.05;
+    utter.volume = 1;
+    const voice = getBestVoice();
+    if (voice) utter.voice = voice;
+
+    utter.onend = () => { btn.classList.remove('playing'); currentBtn = null; currentUtter = null; };
+    utter.onerror = () => { btn.classList.remove('playing'); currentBtn = null; };
+    currentUtter = utter;
+    window.speechSynthesis.speak(utter);
+  }
+
+  function switchTab(name) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelector(`[onclick="switchTab('${name}')"]`).classList.add('active');
+    document.getElementById('panel-' + name).classList.add('active');
+    if (currentUtter) window.speechSynthesis.cancel();
+    if (currentBtn) {
+      const prev = document.getElementById(currentBtn);
+      if (prev) prev.classList.remove('playing');
+      currentBtn = null;
+    }
+  }
+</script>
+</body>
+</html>
